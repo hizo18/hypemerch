@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laporan Progress 1 - HypeMerch Streetwear E-Commerce</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+    @page {
+      size: A4;
+      margin: 20mm 15mm 20mm 15mm;
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+        color: #1e293b;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .screenshot-container {
+        page-break-inside: avoid;
+      }
+      table {
+        page-break-inside: avoid;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #334155;
+      line-height: 1.6;
+      background-color: #f8fafc;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Cover Page */
+    .cover {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 20px;
+      page-break-after: always;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 8px;
+    }
+
+    .cover-header {
+      border-bottom: 2px solid #f59e0b;
+      padding-bottom: 20px;
+    }
+
+    .cover-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+    }
+
+    .cover-logo span {
+      color: #f59e0b;
+    }
+
+    .cover-body {
+      margin: auto 0;
+    }
+
+    .cover-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 15px;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .cover-subtitle {
+      font-size: 18px;
+      color: #94a3b8;
+      font-weight: 400;
+      max-width: 600px;
+      margin-bottom: 30px;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background-color: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
+    }
+
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding-top: 30px;
+    }
+
+    .meta-group {
+      font-size: 13px;
+    }
+
+    .meta-label {
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+
+    .meta-value {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .member-list {
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .member-list li {
+      margin-bottom: 4px;
+    }
+
+    .member-name {
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .member-nim {
+      color: #94a3b8;
+      font-family: monospace;
+    }
+
+    /* Table of Contents */
+    .toc {
+      padding: 40px 20px;
+      page-break-after: always;
+    }
+
+    .toc-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+    }
+
+    .toc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .toc-name {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .toc-dots {
+      flex-grow: 1;
+      border-bottom: 1px dotted #cbd5e1;
+      margin: 0 10px;
+      position: relative;
+      top: -4px;
+    }
+
+    .toc-page {
+      font-weight: 600;
+      color: #64748b;
+      font-family: monospace;
+    }
+
+    /* Page structure */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      padding: 40px 30px;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      border-radius: 8px;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 30px;
+    }
+
+    .header-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .header-progress {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f59e0b;
+      background-color: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .page-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      padding-left: 10px;
+      border-left: 3px solid #f59e0b;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    p {
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      font-size: 13.5px;
+      color: #334155;
+      margin-left: 20px;
+      margin-bottom: 15px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    /* Screenshot container styling */
+    .screenshot-container {
+      margin: 25px 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05);
+      background-color: #f8fafc;
+    }
+
+    .screenshot-header {
+      background-color: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #cbd5e1;
+    }
+    .dot-red { background-color: #ef4444; }
+    .dot-yellow { background-color: #f59e0b; }
+    .dot-green { background-color: #10b981; }
+
+    .screenshot-url {
+      font-family: monospace;
+      font-size: 10px;
+      color: #64748b;
+      margin-left: 10px;
+      background-color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      width: 100%;
+      max-width: 300px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .screenshot-img {
+      width: 100%;
+      display: block;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .screenshot-caption {
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      padding: 8px 15px;
+      background-color: #ffffff;
+      font-style: italic;
+    }
+
+    /* Timesheet styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      margin-bottom: 25px;
+      font-size: 12px;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-success {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-info {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    /* Print instruction floating bar */
+    .print-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      font-size: 13px;
+    }
+
+    .print-btn {
+      background-color: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background-color 0.2s;
+    }
+
+    .print-btn:hover {
+      background-color: #d97706;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Print Bar for browser review -->
+  <div class="print-bar no-print">
+    <span>Laporan siap dicetak ke PDF.</span>
+    <button class="print-btn" onclick="window.print()">Cetak PDF</button>
+  </div>
+
+  <!-- COVER PAGE -->
+  <div class="cover">
+    <div class="cover-header">
+      <div class="cover-logo">HYPE<span>MERCH</span></div>
+    </div>
+    
+    <div class="cover-body">
+      <div class="cover-badge">Laporan Progress 1 (UTS)</div>
+      <h1 class="cover-title">Laporan Pengerjaan Modul Frontend</h1>
+      <p class="cover-subtitle">
+        Pengembangan prototipe sistem e-commerce urban streetwear berbasis React, Vite, dan Tailwind CSS dengan simulasi persistensi LocalStorage.
+      </p>
+    </div>
+    
+    <div class="cover-footer">
+      <div class="meta-group">
+        <div class="meta-label">Mata Kuliah</div>
+        <div class="meta-value">Pemrograman Web</div>
+      </div>
+      
+      <div class="meta-group">
+        <div class="meta-label">Anggota Kelompok</div>
+        <ul class="member-list">
+          <li><span class="member-name">Fahmi Hakam</span> <span class="member-nim">(24.11.6286)</span></li>
+          <li><span class="member-name">Faiz Haikki Alfaritz</span> <span class="member-nim">(24.11.6287)</span></li>
+          <li><span class="member-name">Affan Qhastalany</span> <span class="member-nim">(24.11.6288)</span></li>
+          <li><span class="member-name">Polly Alessandro Labobar</span> <span class="member-nim">(24.11.6289)</span></li>
+          <li><span class="member-name">Abdul Jamil Qayyum</span> <span class="member-nim">(24.11.6290)</span></li>
+        </ul>
+      </div>
+
+      <div class="meta-group">
+        <div class="meta-label">Tanggal</div>
+        <div class="meta-value">8 Juni 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc page-break">
+    <h1 class="toc-title">Daftar Isi</h1>
+    <ul class="toc-list">
+      <li class="toc-item">
+        <span class="toc-name">BAB I: RINGKASAN PROYEK & PEMBAGIAN TUGAS</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">1</span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-name">BAB II: PROGRESS PENGERJAAN TIAP ANGGOTA</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">2</span>
+      </li>
+      <li class="toc-item" style="margin-left: 20px;">
+        <span class="toc-name">2.1 Fahmi Hakam (Homepage & Customer Support)</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">2</span>
+      </li>
+      <li class="toc-item" style="margin-left: 20px;">
+        <span class="toc-name">2.2 Faiz Haikki (Katalog Produk & Kurasi API)</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">4</span>
+      </li>
+      <li class="toc-item" style="margin-left: 20px;">
+        <span class="toc-name">2.3 Affan Qhastalany (Detail Produk, Keranjang, & Checkout)</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">6</span>
+      </li>
+      <li class="toc-item" style="margin-left: 20px;">
+        <span class="toc-name">2.4 Polly Alessandro (Sistem Akun User)</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">8</span>
+      </li>
+      <li class="toc-item" style="margin-left: 20px;">
+        <span class="toc-name">2.5 Abdul Jamil (Admin Panel)</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">9</span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-name">BAB III: PENUTUP</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">11</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- MAIN DOCUMENT CONTAINER -->
+  <div class="container">
+
+    <!-- BAB 1 -->
+    <div class="page-break" style="padding-top: 10px;">
+      <div class="header-bar">
+        <span class="header-title">HypeMerch E-Commerce — Laporan Progress 1</span>
+        <span class="header-progress">BAB I</span>
+      </div>
+      <h1 class="page-title">BAB I: Ringkasan Proyek & Pembagian Tugas</h1>
+      
+      <h2>1.1 Deskripsi Singkat Proyek</h2>
+      <p>
+        <strong>HypeMerch</strong> merupakan aplikasi web e-commerce streetwear premium yang dirancang menyerupai storefront modern (seperti Nike, Adidas, atau Kith) dengan mengedepankan antarmuka visual yang elegan, adaptif, serta fungsional. Proyek ini dibangun menggunakan pustaka utama <strong>React</strong> dengan sistem bundler <strong>Vite</strong> dan framework CSS <strong>Tailwind CSS</strong>. Pada tahap UTS (Progress 1) ini, seluruh fungsionalitas backend disimulasikan secara modular menggunakan browser <code>LocalStorage</code> sebagai sarana penyimpanan data transaksional dan otentikasi sementara.
+      </p>
+
+      <h2>1.2 Matriks Pembagian Tugas Kelompok</h2>
+      <p>
+        Untuk memaksimalkan pengerjaan front-end dan menghindari tumpang tindih pengerjaan kode, struktur aplikasi dibagi menjadi beberapa modul independen dengan rincian pembagian tugas sebagai berikut:
+      </p>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>Anggota Kelompok</th>
+            <th>Peran & Modul yang Ditangani</th>
+            <th>File Kode Utama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fahmi Hakam</strong></td>
+            <td>Homepage Landing & Customer Support Chatbot Hub</td>
+            <td><code>fahmi-Homepage-bagian.tsx</code><br><code>fahmi-CustomerSupport.tsx</code></td>
+          </tr>
+          <tr>
+            <td><strong>Faiz Haikki</strong></td>
+            <td>Katalog Utama (Search/Filter/Sort) & Integrasi Axios API</td>
+            <td><code>faiz-Katalog-bagian.tsx</code><br><code>faiz-ApiProducts.tsx</code></td>
+          </tr>
+          <tr>
+            <td><strong>Affan Qhastalany</strong></td>
+            <td>Detail Produk, Keranjang Belanja, & Flow Checkout Transaksi</td>
+            <td><code>affan-ProductDetail.tsx</code><br><code>affan-Cart.tsx</code>, <code>affan-Checkout.tsx</code></td>
+          </tr>
+          <tr>
+            <td><strong>Polly Alessandro</strong></td>
+            <td>Sistem Akun User (Login, Register, Dashboard Pembeli)</td>
+            <td><code>polly-AccountSystem.tsx</code></td>
+          </tr>
+          <tr>
+            <td><strong>Abdul Jamil</strong></td>
+            <td>Admin Executive Panel (CRUD Produk/Kupon, Balas Chat, Moderasi)</td>
+            <td><code>abdul-AdminPanel.tsx</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BAB 2.1 FAHMI HAKAM -->
+    <div class="page-break" style="padding-top: 10px;">
+      <div class="header-bar">
+        <span class="header-title">HypeMerch E-Commerce — Laporan Progress 1</span>
+        <span class="header-progress">BAB II - 2.1</span>
+      </div>
+      <h1 class="page-title">2.1 Fahmi Hakam (Homepage & Customer Support)</h1>
+      
+      <p><strong>Deskripsi Pekerjaan:</strong></p>
+      <p>
+        Mendesain dan mengimplementasikan halaman landing utama (Homepage) yang menjadi gerbang visual pertama bagi pengguna. Halaman ini menggunakan struktur grid visual Tailwind CSS, teks marquee bergerak, banner promosi dinamis, serta layout navigasi yang responsif.
+      </p>
+      <p>
+        Selain itu, membuat modul <strong>Customer Support</strong> interaktif yang mencakup daftar pertanyaan yang sering diajukan (FAQ Accordion), panduan legalitas/kebijakan pengembalian barang, serta simulator <strong>Live Chatbot</strong> dengan pencocokan pola kata kunci sederhana (regex-based response) yang dapat merespon pertanyaan pelanggan tentang ongkos kirim, keaslian barang (originality), ukuran (sizing fit), dan retur barang.
+      </p>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/ (Homepage View)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/1_homepage.png" alt="Screenshot Homepage">
+        <div class="screenshot-caption">Gambar 2.1.1: Tampilan Landing Page HypeMerch dengan Hero Banner dan Grid Kategori Produk.</div>
+      </div>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/support (Customer Support Live Chat)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/7_support.png" alt="Screenshot Customer Support">
+        <div class="screenshot-caption">Gambar 2.1.2: Tampilan Pusat Bantuan (FAQ) dan Fitur Simulator Chatbot Asisten.</div>
+      </div>
+
+      <h3>Timesheet Individu — Fahmi Hakam</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Modul yang di kerjakan</th>
+            <th>Target Selesai</th>
+            <th>Komentar Dosen</th>
+            <th>Paraf Dosen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Riset inspirasi desain e-commerce streetwear modern dan persiapan mock data produk awal.</td>
+            <td>30 Mei 2026</td>
+            <td> </td>
+            <td> </td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Membuat wireframe layout halaman beranda (Hero Banner, Categories Grid, Newsletter Form).</td>
+            <td>30 Mei 2026</td>
+            <td> </td>
+            <td> </td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Membangun komponen visual halaman beranda menggunakanReact dan Tailwind CSS.</td>
+            <td>1 Juni 2026</td>
+            <td> </td>
+            <td> </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BAB 2.2 FAIZ -->
+    <div class="page-break" style="padding-top: 10px;">
+      <div class="header-bar">
+        <span class="header-title">HypeMerch E-Commerce — Laporan Progress 1</span>
+        <span class="header-progress">BAB II - 2.2</span>
+      </div>
+      <h1 class="page-title">2.2 Faiz Haikki (Katalog Produk & Kurasi API)</h1>
+      
+      <p><strong>Deskripsi Pekerjaan:</strong></p>
+      <p>
+        Mengembangkan antarmuka <strong>Katalog Produk</strong> lengkap dengan bilah sisi filter (filter sidebar) yang dinamis. Pengguna dapat mencari produk berdasarkan kata kunci teks, memfilter produk berdasarkan kategori fashion, menggeser rentang harga maksimum, mengurutkan produk dari harga terendah/tertinggi, serta memfilter item yang siap dikirim (ready stock). Modul ini juga menampilkan highlight Flash Sale dengan countdown timer dan Compare Panel interaktif untuk membandingkan 2 produk sekaligus.
+      </p>
+      <p>
+        Faiz juga mengintegrasikan pustaka <strong>Axios</strong> untuk melakukan request data ke public REST API eksternal (Fake Store API) pada halaman <strong>Kurasi API</strong>. Halaman ini mensimulasikan pemanggilan katalog pihak ketiga lengkap dengan visualisasi indikator loading (skeleton loading screen) dan sistem error handling jika server API mengalami kegagalan.
+      </p>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/catalog (Product Grid & Filter Sidebar)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/2_catalog.png" alt="Screenshot Katalog">
+        <div class="screenshot-caption">Gambar 2.2.1: Halaman Katalog Utama dengan Filter Kategori, Rentang Harga, Urutan, dan Flash Sale.</div>
+      </div>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/api_products (Fake Store API Integration)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/9_api_products.png" alt="Screenshot API Products">
+        <div class="screenshot-caption">Gambar 2.2.2: Halaman Integrasi Data Eksternal (Fake Store API) menggunakan request HTTP Axios.</div>
+      </div>
+
+      <h3>Timesheet Individu — Faiz</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Deskripsi Aktivitas</th>
+            <th>Durasi (Jam)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>20 Mei 2026</td>
+            <td>Perancangan struktur state pencarian dan filtering multi-parameter pada React.</td>
+            <td>3 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>24 Mei 2026</td>
+            <td>Pembuatan komponen visual filter sidebar, grid produk, dan indikator Flash Sale.</td>
+            <td>5 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>28 Mei 2026</td>
+            <td>Implementasi fungsionalitas perbandingan produk (Compare Panel drawer) interaktif.</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>31 Mei 2026</td>
+            <td>Eksperimen integrasi Axios dengan mock API dan penanganan response HTTP asinkron.</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>03 Juni 2026</td>
+            <td>Membangun halaman Kurasi API eksternal yang memanggil Fake Store API lengkap dengan loading skeletons.</td>
+            <td>6 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr style="font-weight: bold;">
+            <td colspan="2" style="text-align: right;">Total Waktu Pengerjaan:</td>
+            <td>22 Jam</td>
+            <td>-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BAB 2.3 AFFAN -->
+    <div class="page-break" style="padding-top: 10px;">
+      <div class="header-bar">
+        <span class="header-title">HypeMerch E-Commerce — Laporan Progress 1</span>
+        <span class="header-progress">BAB II - 2.3</span>
+      </div>
+      <h1 class="page-title">2.3 Affan (Detail Produk, Keranjang, & Checkout)</h1>
+      
+      <p><strong>Deskripsi Pekerjaan:</strong></p>
+      <p>
+        Affan bertanggung jawab atas alur belanja transaksional (Core E-Commerce Flow) yang terdiri dari tiga modul:
+      </p>
+      <ul>
+        <li><strong>Detail Produk</strong>: Menampilkan spesifikasi produk secara detail (ukuran, panduan sizing fit, foto produk, list ulasan pembeli sebelumnya, rating bintang) beserta tombol simpan wishlist dan input form untuk menambahkan ulasan baru.</li>
+        <li><strong>Keranjang Belanja (Cart)</strong>: Halaman ringkasan item belanja yang dapat diubah kuantitasnya atau dihapus. Dilengkapi progress bar dinamis yang mendeteksi nominal belanja untuk mendapatkan keuntungan gratis ongkir (Free Shipping reward).</li>
+        <li><strong>Checkout & Invoice</strong>: Formulir input alamat lengkap yang terhubung dengan simulasi kalkulator ongkos kirim berdasarkan region, sistem verifikasi kode kupon diskon (contoh: <code>HYPE50</code> untuk diskon 50%), kalkulator subtotal ringkasan biaya belanja, serta modal invoice sukses transaksi yang memotong kuantitas stok produk asli secara real-time.</li>
+      </ul>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/detail (Product Detail Page)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/3_detail.png" alt="Screenshot Detail">
+        <div class="screenshot-caption">Gambar 2.3.1: Halaman Detail Produk Streetwear lengkap dengan Galeri, Ukuran, dan Review.</div>
+      </div>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/cart (Shopping Cart Summary)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/4_cart.png" alt="Screenshot Keranjang">
+        <div class="screenshot-caption">Gambar 2.3.2: Halaman Keranjang Belanja dengan Modifikasi Qty dan Indikator Progress Gratis Ongkir.</div>
+      </div>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/checkout (Checkout & Shipping Form)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/5_checkout.png" alt="Screenshot Checkout">
+        <div class="screenshot-caption">Gambar 2.3.3: Halaman Formulir Pembayaran, Pilihan Kurir, Kalkulator Ongkir Wilayah, dan Kupon.</div>
+      </div>
+
+      <h3>Timesheet Individu — Affan</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Deskripsi Aktivitas</th>
+            <th>Durasi (Jam)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>21 Mei 2026</td>
+            <td>Membuat layout detail produk dengan thumbnail galeri gambar dan pemilih ukuran (size select).</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>25 Mei 2026</td>
+            <td>Mengembangkan fungsionalitas review produk interaktif (input bintang, input review, dan rendering list ulasan).</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>29 Mei 2026</td>
+            <td>Membuat halaman keranjang belanja lengkap dengan penyesuaian kuantitas item dan kalkulator progress gratis ongkir.</td>
+            <td>5 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>02 Juni 2026</td>
+            <td>Mengembangkan formulir checkout, integrasi sistem pemetaan tarif ongkos kirim berdasarkan region provinsi.</td>
+            <td>6 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>05 Juni 2026</td>
+            <td>Implementasi logika penanganan kupon diskon dan callback transaksi sukses (stock deduction callback).</td>
+            <td>5 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr style="font-weight: bold;">
+            <td colspan="2" style="text-align: right;">Total Waktu Pengerjaan:</td>
+            <td>24 Jam</td>
+            <td>-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BAB 2.4 POLLY -->
+    <div class="page-break" style="padding-top: 10px;">
+      <div class="header-bar">
+        <span class="header-title">HypeMerch E-Commerce — Laporan Progress 1</span>
+        <span class="header-progress">BAB II - 2.4</span>
+      </div>
+      <h1 class="page-title">2.4 Polly (Sistem Akun User)</h1>
+      
+      <p><strong>Deskripsi Pekerjaan:</strong></p>
+      <p>
+        Mengembangkan modul <strong>Sistem Akun User</strong> untuk sisi pembeli (customer side). Modul ini menyediakan formulir login dan pendaftaran akun baru (register) dengan validasi data masukan sederhana (form validation). Data akun baru secara dinamis disimpan ke database lokal browser (<code>LocalStorage</code>) agar dapat langsung diuji coba masuk log kembali.
+      </p>
+      <p>
+        Setelah berhasil masuk log, antarmuka berubah menjadi dashboard pembeli yang rapi, menampilkan sapaan nama pengguna, riwayat pemesanan lengkap (Order History) beserta nomor resi, tanggal, total bayar, dan badge status pengiriman (termasuk tombol konfirmasi jika pesanan telah sampai), data ringkasan HypePoints (loyalty program reward), serta formulir untuk memperbarui alamat pengiriman profil pengguna.
+      </p>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/account (User Dashboard View)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/6_account.png" alt="Screenshot Akun">
+        <div class="screenshot-caption">Gambar 2.4.1: Tampilan Dashboard Akun Pengguna, Detail HypePoints Loyalty, dan Status Riwayat Pemesanan.</div>
+      </div>
+
+      <h3>Timesheet Individu — Polly</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Deskripsi Aktivitas</th>
+            <th>Durasi (Jam)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>22 Mei 2026</td>
+            <td>Merancang alur otentikasi simulasi frontend dan skema penyimpanan data users di LocalStorage.</td>
+            <td>3 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>26 Mei 2026</td>
+            <td>Membangun form Login & Register yang interaktif dengan feedback error masukan.</td>
+            <td>5 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>30 Mei 2026</td>
+            <td>Membuat dashboard profil pembeli yang dinamis (menampilkan data point reward dan alamat tersimpan).</td>
+            <td>5 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>04 Juni 2026</td>
+            <td>Membangun tabel list riwayat pemesanan yang terintegrasi langsung dengan data pesanan Checkout.</td>
+            <td>5 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr style="font-weight: bold;">
+            <td colspan="2" style="text-align: right;">Total Waktu Pengerjaan:</td>
+            <td>18 Jam</td>
+            <td>-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BAB 2.5 ABDUL -->
+    <div class="page-break" style="padding-top: 10px;">
+      <div class="header-bar">
+        <span class="header-title">HypeMerch E-Commerce — Laporan Progress 1</span>
+        <span class="header-progress">BAB II - 2.5</span>
+      </div>
+      <h1 class="page-title">2.5 Abdul (Admin Panel)</h1>
+      
+      <p><strong>Deskripsi Pekerjaan:</strong></p>
+      <p>
+        Mengembangkan modul <strong>Admin Executive Panel</strong> sebagai panel kendali pusat pengelola toko. Panel ini hanya dapat diakses setelah masuk log dengan akun administrator khusus (misalnya akun default: <code>hakamfahmi6@gmail.com</code>). Modul ini memiliki empat sub-fitur utama:
+      </p>
+      <ul>
+        <li><strong>Analytics Overview</strong>: Menampilkan total omset penjualan kotor, total pesanan masuk, jumlah sesi bantuan aktif, dan ulasan masuk menggunakan kartu ringkasan visual (KPI Cards).</li>
+        <li><strong>Manajemen Produk (CRUD)</strong>: Pengelola toko dapat menambahkan rilis produk streetwear baru, merubah detail deskripsi/harga/stok produk lama, serta menghapus katalog produk secara instan.</li>
+        <li><strong>Manajemen Kupon (Kupon CRUD)</strong>: Mengelola daftar kupon aktif, menambahkan kupon promo baru (diskon persentase, status aktif, tanggal kadaluarsa), serta melacak jumlah penggunaan kupon.</li>
+        <li><strong>Live Chat Inbox & Moderasi</strong>: Membaca serta membalas secara real-time keluhan chat dari pembeli, dan moderasi ulasan produk (dapat menghapus ulasan yang mengandung unsur spam/tidak sopan).</li>
+      </ul>
+
+      <div class="screenshot-container">
+        <div class="screenshot-header">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="screenshot-url">http://localhost:3000/admin (Admin Panel Dashboard)</span>
+        </div>
+        <img class="screenshot-img" src="docs/progress_images/8_admin.png" alt="Screenshot Admin Panel">
+        <div class="screenshot-caption">Gambar 2.5.1: Panel Administrasi Toko (Analytics Dashboard, Tabel CRUD Produk, dan Daftar Kupon Promo).</div>
+      </div>
+
+      <h3>Timesheet Individu — Abdul</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Deskripsi Aktivitas</th>
+            <th>Durasi (Jam)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>22 Mei 2026</td>
+            <td>Perancangan arsitektur data management di sisi admin dan alur route guard admin role.</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>26 Mei 2026</td>
+            <td>Membangun layout dashboard admin panel dengan kartu ringkasan KPI statistika.</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>30 Mei 2026</td>
+            <td>Implementasi panel CRUD produk lengkap dengan dialog modal tambah & edit data produk.</td>
+            <td>6 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>03 Juni 2026</td>
+            <td>Membuat fitur CRUD kupon promosi dan integrasi validasi kupon diskon checkout.</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr>
+            <td>06 Juni 2026</td>
+            <td>Mengembangkan fitur Inbox Chat Admin untuk membalas keluhan dari pembeli secara dua arah.</td>
+            <td>4 Jam</td>
+            <td><span class="badge badge-success">Selesai</span></td>
+          </tr>
+          <tr style="font-weight: bold;">
+            <td colspan="2" style="text-align: right;">Total Waktu Pengerjaan:</td>
+            <td>22 Jam</td>
+            <td>-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BAB 3 -->
+    <div class="page-break" style="padding-top: 10px;">
+      <div class="header-bar">
+        <span class="header-title">HypeMerch E-Commerce — Laporan Progress 1</span>
+        <span class="header-progress">BAB III</span>
+      </div>
+      <h1 class="page-title">BAB III: Penutup & Rencana Selanjutnya</h1>
+      
+      <h2>3.1 Kesimpulan Progress 1</h2>
+      <p>
+        Secara umum, pengerjaan frontend aplikasi e-commerce <strong>HypeMerch</strong> pada milestone pertama (UTS) ini telah selesai dilaksanakan 100% sesuai target rencana pengembangan. Seluruh modul utama yang menjadi tanggung jawab masing-masing anggota kelompok telah terintegrasi dengan baik ke dalam tata letak global aplikasi (<code>App.tsx</code>). Fungsionalitas pengolahan data seperti manajemen katalog, penambahan keranjang, proses kalkulasi checkout, pengelolaan sesi obrolan bantuan, dan administrasi panel toko telah beroperasi secara mandiri menggunakan modul penyimpanan lokal <code>LocalStorage</code> browser.
+      </p>
+
+      <h2>3.2 Rencana Pengembangan Lanjutan (Setelah UTS)</h2>
+      <p>
+        Untuk kelanjutan proyek menuju milestone akhir (UAS), kelompok kami menjadwalkan rencana pengembangan lanjutan sebagai berikut:
+      </p>
+      <ol>
+        <li><strong>Migrasi Penyimpanan Data</strong>: Mengganti penyimpanan dari <code>LocalStorage</code> browser ke REST API backend yang sesungguhnya.</li>
+        <li><strong>Pembuatan Database & Backend</strong>: Membangun server web backend menggunakan Node.js (Express) atau Python (FastAPI/Django) beserta database relasional MySQL/PostgreSQL untuk menyimpan data pengguna, produk, pesanan, kupon, dan log chat secara persisten di server.</li>
+        <li><strong>Autentikasi Keamanan JWT</strong>: Mengimplementasikan sistem autentikasi pengguna yang aman menggunakan JSON Web Token (JWT) di sisi backend.</li>
+        <li><strong>Integrasi Payment Gateway & Kurir Real-Time</strong>: Menambahkan payment gateway simulasi (misal: Midtrans) untuk pembayaran otomatis dan integrasi API kurir (RajaOngkir) untuk kalkulasi tarif ongkos kirim real-time berdasarkan berat barang.</li>
+        <li><strong>Deployment Aplikasi</strong>: Melakukan hosting front-end pada platform cloud (Vercel/Netlify) dan back-end pada layanan server virtual (VPS/Render) agar dapat diakses secara online oleh publik.</li>
+      </ol>
+    </div>
+
+  </div>
+
+</body>
+</html>

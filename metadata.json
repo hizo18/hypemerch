@@ -1,0 +1,6 @@
+{
+  "name": "HYPEMERCH",
+  "description": "Premium Streetwear E-Commerce platform with Catalog, Search & Filters, Cart, Checkout, Custom Payment & Delivery, Admin Panel, and Guest Chat Support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
