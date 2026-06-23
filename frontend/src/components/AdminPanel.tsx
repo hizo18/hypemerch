@@ -74,6 +74,7 @@ export default function AdminPanel({
   const [price, setPrice] = useState<number>(0);
   const [category, setCategory] = useState<Product['category']>('tees');
   const [icon, setIcon] = useState<string>('👕');
+  const [imageUrl, setImageUrl] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [stock, setStock] = useState<number>(10);
   const [sizesStr, setSizesStr] = useState<string>('S, M, L, XL');
@@ -96,6 +97,7 @@ export default function AdminPanel({
     setPrice(p.price);
     setCategory(p.category);
     setIcon(p.icon);
+    setImageUrl(p.imageUrl || '');
     setDescription(p.description);
     setStock(p.stock);
     setSizesStr(p.sizes.join(', '));
@@ -109,6 +111,7 @@ export default function AdminPanel({
     setPrice(220000);
     setCategory('tees');
     setIcon('👕');
+    setImageUrl('');
     setDescription('Koleksi kustom kaos grafis dengan bahan tenun katun premium combed tipis yang sangat sejuk dipakai.');
     setStock(15);
     setSizesStr('S, M, L, XL');
@@ -138,7 +141,7 @@ export default function AdminPanel({
         category,
         color: '#1a1a1a',
         icon,
-        imageUrl: `/images/products/${slug}.jpg`,
+        imageUrl: imageUrl.trim() || `/images/products/${slug}.jpg`,
         material: 'Cotton Blend',
         fit: 'Regular',
         description,
@@ -155,6 +158,7 @@ export default function AdminPanel({
         price,
         category,
         icon,
+        imageUrl: imageUrl.trim() || editingProduct.imageUrl,
         description,
         sizes,
         stock
@@ -479,6 +483,17 @@ export default function AdminPanel({
                           className="w-full bg-slate-50 border border-slate-200 p-2 text-xs rounded text-slate-800 focus:outline-none focus:border-slate-400 focus:bg-white"
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-mono text-slate-500 uppercase mb-1">URL Gambar Produk:</label>
+                      <input
+                        type="text"
+                        placeholder="Contoh: /images/products/tee.jpg atau https://..."
+                        value={imageUrl}
+                        onChange={(e) => setImageUrl(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 p-2 text-xs rounded text-slate-800 focus:outline-none focus:border-slate-400 focus:bg-white"
+                      />
                     </div>
 
                     <div>
