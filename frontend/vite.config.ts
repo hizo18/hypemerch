@@ -12,8 +12,8 @@ export default defineConfig(() => {
       },
     },
     build: {
-      outDir: '../backend/public',
-      emptyOutDir: false,
+      outDir: 'dist',
+      emptyOutDir: true,
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

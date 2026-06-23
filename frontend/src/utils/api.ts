@@ -7,7 +7,7 @@ const isLocalhost =
 
 export const API_BASE_URL = isLocalhost
   ? 'http://127.0.0.1:8000/api'
-  : '/api';
+  : 'https://hypemerch-backend.infinityfree.io/'; // Ganti dengan URL Render atau InfinityFree Anda!
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
