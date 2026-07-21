@@ -32,6 +32,7 @@ import {
   Users,
   Target,
   Mail,
+  RefreshCw,
 } from 'lucide-react';
 
 interface ChatPanelProps {
@@ -59,9 +60,14 @@ const ChatPanel = ({ currentUser, activeSessionMessages, onSendMessage, compact 
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
       <div>
-        <div className="flex items-center gap-2 mb-4 border-b border-[#1b1b2c] pb-3">
-          <MessageSquare className="text-amber-500" size={18} />
-          <h3 className="text-base font-bold font-sans uppercase">Hype Helpdesk</h3>
+        <div className="flex items-center justify-between mb-4 border-b border-[#1b1b2c] pb-3">
+          <div className="flex items-center gap-2">
+            <MessageSquare className="text-amber-500" size={18} />
+            <h3 className="text-base font-bold font-sans uppercase">Hype Helpdesk</h3>
+          </div>
+          <button onClick={() => window.location.reload()} className="p-1.5 bg-[#10101c] border border-[#1c1c2e] text-gray-400 hover:text-white transition-colors cursor-pointer rounded z-10" title="Refresh Chat">
+            <RefreshCw size={14} />
+          </button>
         </div>
         {!currentUser && (
           <div className="bg-[#07070a] border border-[#1b1b2c] p-3 text-[11px] text-gray-400 mb-4 rounded">

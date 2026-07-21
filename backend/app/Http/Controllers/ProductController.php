@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\ProductImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with('reviews');
+        $query = Product::with(['reviews', 'images']);
 
         if ($search = $request->query('search')) {
             $query->where(function ($q) use ($search) {
@@ -71,7 +73,7 @@ class ProductController extends Controller
 
     public function show(int $id)
     {
-        $product = Product::with('reviews')->findOrFail($id);
+        $product = Product::with(['reviews', 'images'])->findOrFail($id);
 
         return response()->json([
             'status' => 'success',
@@ -84,10 +86,27 @@ class ProductController extends Controller
         $data = $this->validateProduct($request);
         $product = Product::create($data);
 
+        if ($request->hasFile('images')) {
+            $files = $request->file('images');
+            $primaryIndex = (int) $request->input('primary_file_index', 0);
+            
+            foreach ($files as $index => $file) {
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->storeAs('public/products', $filename);
+                $path = '/storage/products/' . $filename;
+                $isPrimary = ($index === $primaryIndex);
+                
+                $product->images()->create([
+                    'image_path' => $path,
+                    'is_primary' => $isPrimary
+                ]);
+            }
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Produk berhasil ditambahkan.',
-            'data' => $this->formatProduct($product->load('reviews')),
+            'data' => $this->formatProduct($product->load(['reviews', 'images'])),
         ], 201);
     }
 
@@ -97,16 +116,70 @@ class ProductController extends Controller
         $data = $this->validateProduct($request, false);
         $product->update($data);
 
+        // 1. Handle deleted images
+        if ($request->filled('deleted_image_ids')) {
+            $deletedIds = $request->input('deleted_image_ids');
+            $imagesToDelete = $product->images()->whereIn('id', $deletedIds)->get();
+            foreach ($imagesToDelete as $img) {
+                $diskPath = str_replace('/storage/', 'public/', $img->image_path);
+                Storage::delete($diskPath);
+                $img->delete();
+            }
+        }
+
+        // 2. Handle primary image updates among existing images
+        if ($request->filled('primary_existing_id')) {
+            $primaryExistingId = (int) $request->input('primary_existing_id');
+            $product->images()->update(['is_primary' => false]);
+            $product->images()->where('id', $primaryExistingId)->update(['is_primary' => true]);
+        }
+
+        // 3. Handle new uploaded images
+        if ($request->hasFile('images')) {
+            $files = $request->file('images');
+            $primaryIndex = (int) $request->input('primary_file_index', -1);
+            
+            if ($primaryIndex !== -1) {
+                $product->images()->update(['is_primary' => false]);
+            }
+            
+            foreach ($files as $index => $file) {
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->storeAs('public/products', $filename);
+                $path = '/storage/products/' . $filename;
+                $isPrimary = ($index === $primaryIndex);
+                
+                $product->images()->create([
+                    'image_path' => $path,
+                    'is_primary' => $isPrimary
+                ]);
+            }
+        }
+
+        // 4. Fallback check: if there is no primary image left, set the first one as primary
+        if ($product->images()->count() > 0 && !$product->images()->where('is_primary', true)->exists()) {
+            $firstImg = $product->images()->first();
+            $firstImg->is_primary = true;
+            $firstImg->save();
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Produk berhasil diperbarui.',
-            'data' => $this->formatProduct($product->load('reviews')),
+            'data' => $this->formatProduct($product->load(['reviews', 'images'])),
         ]);
     }
 
     public function destroy(int $id)
     {
         $product = Product::findOrFail($id);
+        
+        // Delete related images from disk
+        foreach ($product->images as $img) {
+            $diskPath = str_replace('/storage/', 'public/', $img->image_path);
+            Storage::delete($diskPath);
+        }
+        
         $product->delete();
 
         return response()->json([
@@ -129,6 +202,12 @@ class ProductController extends Controller
             'color' => 'nullable|string|max:20',
             'icon' => 'nullable|string|max:20',
             'image_url' => 'nullable|string|max:255',
+            'images' => 'nullable|array',
+            'images.*' => 'image|max:2048',
+            'primary_file_index' => 'nullable|integer',
+            'primary_existing_id' => 'nullable|integer',
+            'deleted_image_ids' => 'nullable|array',
+            'deleted_image_ids.*' => 'integer',
             'material' => 'nullable|string|max:100',
             'fit' => 'nullable|string|max:100',
             'description' => 'nullable|string',
@@ -160,6 +239,15 @@ class ProductController extends Controller
 
     private function formatProduct(Product $product): array
     {
+        // Get primary image or first image if images exist
+        $imageUrl = $product->image_url;
+        if ($product->images && $product->images->count() > 0) {
+            $primaryImg = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+            if ($primaryImg) {
+                $imageUrl = $primaryImg->image_path;
+            }
+        }
+
         return [
             'id' => $product->id,
             'brand' => $product->brand,
@@ -172,12 +260,18 @@ class ProductController extends Controller
             'category' => $product->category,
             'color' => $product->color,
             'icon' => $product->icon,
-            'imageUrl' => $product->image_url,
+            'imageUrl' => $imageUrl,
             'material' => $product->material,
             'fit' => $product->fit,
             'description' => $product->description,
             'sizes' => $product->sizes ?? [],
             'stock' => $product->stock,
+            'images' => $product->images->map(fn ($img) => [
+                'id' => $img->id,
+                'productId' => $img->product_id,
+                'imagePath' => $img->image_path,
+                'isPrimary' => (bool) $img->is_primary,
+            ])->values()->all(),
             'reviews' => $product->reviews->map(fn ($r) => [
                 'id' => $r->id,
                 'author' => $r->author,

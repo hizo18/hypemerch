@@ -17,7 +17,7 @@ interface ProductDetailProps {
   isAdminReviewer?: boolean;
   wishlist: Set<number>;
   onToggleWishlist: (id: number) => void;
-  onAddReview: (productId: number, review: ProductReview) => void;
+  onAddReview: (productId: number, review: ProductReview) => Promise<boolean>;
 }
 
 export default function ProductDetail({
@@ -43,7 +43,7 @@ export default function ProductDetail({
     return (total / product.reviews.length).toFixed(1);
   };
 
-  const handleReviewSubmit = (e: React.FormEvent) => {
+  const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewAuthor.trim() || !reviewText.trim()) return;
 
@@ -55,12 +55,14 @@ export default function ProductDetail({
       date: new Date().toISOString().split('T')[0]
     };
 
-    onAddReview(product.id, newReview);
-    setReviewAuthor('');
-    setReviewRating(5);
-    setReviewText('');
-    setReviewMessage('Review berhasil diposting! Terima kasih atas feedback Anda.');
-    setTimeout(() => setReviewMessage(null), 5000);
+    const success = await onAddReview(product.id, newReview);
+    if (success) {
+      setReviewAuthor('');
+      setReviewRating(5);
+      setReviewText('');
+      setReviewMessage('Review berhasil diposting! Terima kasih atas feedback Anda.');
+      setTimeout(() => setReviewMessage(null), 5000);
+    }
   };
 
   // Find related products (same category, different ID)
@@ -93,6 +95,7 @@ export default function ProductDetail({
               color={product.color}
               alt={product.name}
               iconClassName="text-9xl transform group-hover:scale-105 transition-transform duration-300"
+              images={product.images}
             />
 
             {product.badge && (
@@ -357,7 +360,7 @@ export default function ProductDetail({
                   className="bg-white border border-slate-200 hover:shadow-md hover:border-amber-500/20 p-4 rounded-lg cursor-pointer group transition-all"
                 >
                   <div className="aspect-square bg-slate-50 rounded mb-3 overflow-hidden relative select-none">
-                    <ProductImage imageUrl={p.imageUrl} icon={p.icon} color={p.color} alt={p.name} iconClassName="text-5xl" />
+                    <ProductImage imageUrl={p.imageUrl} icon={p.icon} color={p.color} alt={p.name} iconClassName="text-5xl" images={p.images} />
                   </div>
                   <span className="text-[10px] font-mono text-slate-400">{p.model}</span>
                   <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest block">{p.brand}</span>

@@ -24,7 +24,6 @@ export const SHOP_FEATURED: NavLink[] = [
   { id: 'flash_sale', label: 'Sale', view: 'catalog', description: 'Diskon terbatas waktu' },
   { id: 'brands', label: 'Brand', view: 'catalog', description: 'HYPEMERCH, Palace, Stüssy, Kith' },
   { id: 'compare', label: 'Bandingkan Produk', view: 'catalog', description: 'Comparator tool' },
-  { id: 'api_products', label: 'Kurasi API', view: 'api_products', description: 'Fake Store API via Axios' },
 ];
 
 export const ACCOUNT_LINKS: NavLink[] = [

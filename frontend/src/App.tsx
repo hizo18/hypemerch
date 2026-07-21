@@ -412,9 +412,12 @@ export default function App() {
   };
 
   // ── PRODUCT CRUD (ADMIN DELEGATE ACTIONS) ──
-  const handleAddProduct = async (newP: Product) => {
+  const handleAddProduct = async (
+    newP: Product,
+    uploadData?: { imageFiles: File[]; primaryFileIndex: number } | null
+  ) => {
     try {
-      const res = await api.post('/admin/products', {
+      let payload: any = {
         brand: newP.brand,
         name: newP.name,
         model: newP.model,
@@ -429,7 +432,25 @@ export default function App() {
         description: newP.description,
         sizes: newP.sizes,
         stock: newP.stock,
-      });
+      };
+
+      if (uploadData && uploadData.imageFiles.length > 0) {
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, val]) => {
+          if (Array.isArray(val)) {
+            val.forEach((v) => formData.append(`${key}[]`, v));
+          } else if (val !== null && val !== undefined) {
+            formData.append(key, String(val));
+          }
+        });
+        uploadData.imageFiles.forEach((file) => {
+          formData.append('images[]', file);
+        });
+        formData.append('primary_file_index', String(uploadData.primaryFileIndex));
+        payload = formData;
+      }
+
+      const res = await api.post('/admin/products', payload);
       if (res.data && res.data.data) {
         const created = res.data.data;
         setProducts(prev => [created, ...prev]);
@@ -440,9 +461,17 @@ export default function App() {
     }
   };
 
-  const handleUpdateProduct = async (updatedP: Product) => {
+  const handleUpdateProduct = async (
+    updatedP: Product,
+    uploadData?: {
+      imageFiles: File[];
+      primaryFileIndex: number;
+      primaryExistingId: number | null;
+      deletedImageIds: number[];
+    } | null
+  ) => {
     try {
-      const res = await api.put(`/admin/products/${updatedP.id}`, {
+      let payload: any = {
         brand: updatedP.brand,
         name: updatedP.name,
         model: updatedP.model,
@@ -457,7 +486,41 @@ export default function App() {
         description: updatedP.description,
         sizes: updatedP.sizes,
         stock: updatedP.stock,
+      };
+
+      let method = 'put';
+      let url = `/admin/products/${updatedP.id}`;
+
+      if (uploadData) {
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, val]) => {
+          if (Array.isArray(val)) {
+            val.forEach((v) => formData.append(`${key}[]`, v));
+          } else if (val !== null && val !== undefined) {
+            formData.append(key, String(val));
+          }
+        });
+        uploadData.imageFiles.forEach((file) => {
+          formData.append('images[]', file);
+        });
+        formData.append('primary_file_index', String(uploadData.primaryFileIndex));
+        if (uploadData.primaryExistingId !== null) {
+          formData.append('primary_existing_id', String(uploadData.primaryExistingId));
+        }
+        uploadData.deletedImageIds.forEach((id) => {
+          formData.append('deleted_image_ids[]', String(id));
+        });
+        formData.append('_method', 'PUT');
+        payload = formData;
+        method = 'post';
+      }
+
+      const res = await api({
+        method,
+        url,
+        data: payload
       });
+
       if (res.data && res.data.data) {
         const updated = res.data.data;
         setProducts(prev => prev.map(p => p.id === updated.id ? updated : p));
@@ -497,9 +560,10 @@ export default function App() {
 
   // ── REVIEWS moderation actions ──
   const handleAddReview = async (productId: number, newReview: ProductReview) => {
-    if (newReview.id === 0) return; // Avoid dummy review setups
+    if (newReview.id === 0) return false; // Avoid dummy review setups
     try {
       await api.post(`/products/${productId}/reviews`, {
+        author: newReview.author,
         rating: newReview.rating,
         text: newReview.text,
       });
@@ -513,8 +577,10 @@ export default function App() {
         }
       }
       triggerToast('✨ Ulasan Anda berhasil ditambahkan!');
+      return true;
     } catch (err: any) {
       triggerToast('❌ Gagal mengirim ulasan: ' + (err.response?.data?.message || err.message));
+      return false;
     }
   };
 

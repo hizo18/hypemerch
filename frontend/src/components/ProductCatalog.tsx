@@ -4,10 +4,61 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Search, SlidersHorizontal, ArrowUpDown, Flame, Star, Heart, Plus, Eye, CheckCircle2, Copy, Percent, Sparkles, RefreshCw } from 'lucide-react';
+import { Search, SlidersHorizontal, ArrowUpDown, Flame, Star, Heart, Plus, Eye, CheckCircle2, Copy, Percent, Sparkles, RefreshCw, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import { Product, Coupon } from '../types';
 import { getDiscountTypeLabel } from '../utils/couponCalculator';
 import ProductImage from './ProductImage';
+
+const customerReviews = [
+  {
+    id: 1,
+    name: 'Kristian B.',
+    username: '@kristian.b',
+    initials: 'KB',
+    avatarGradient: 'from-amber-400 to-orange-500',
+    rating: 5,
+    role: 'Verified Buyer',
+    product: 'Shadow Collective Hoodie',
+    comment: 'Gila, bahannya tebel banget dan beneran oversized boxy fit! Sablonannya premium banget, dicuci berkali-kali gak gampang pecah. Next drop wajib cop lagi!',
+    date: '2 hari yang lalu'
+  },
+  {
+    id: 2,
+    name: 'Anissa Putri',
+    username: '@anissa_putri',
+    initials: 'AP',
+    avatarGradient: 'from-purple-500 to-indigo-500',
+    rating: 5,
+    role: 'Verified Buyer',
+    product: 'Urban Acid Wash Tee',
+    comment: 'Suka banget sama detail cuttingan-nya. Pas dipakai nongkrong langsung kelihatan classy. Layanan delivery sameday Jogja juga cepet pol, cuma 4 jam langsung sampai depan rumah.',
+    date: '1 minggu yang lalu'
+  },
+  {
+    id: 3,
+    name: 'Dhia Rafli',
+    username: '@dhia.rafli',
+    initials: 'DR',
+    avatarGradient: 'from-emerald-400 to-teal-600',
+    rating: 5,
+    role: 'Verified Buyer',
+    product: 'Palace Classic Cap',
+    comment: 'Autentik & original. Palace classic cap-nya pas dicek emang legit. Pelayanan CS-nya ramah banget dan responsif. Recommended streetwear shop di Indonesia!',
+    date: '3 hari yang lalu'
+  },
+  {
+    id: 4,
+    name: 'Fahmi H.',
+    username: '@fahmi.hkm',
+    initials: 'FH',
+    avatarGradient: 'from-blue-500 to-cyan-500',
+    rating: 4,
+    role: 'Verified Buyer',
+    product: 'HypeSend Oversized Tee',
+    comment: 'Bahan kaosnya luar biasa lembut, jahitannya tegap dan rapi. Cutting boxy-nya pas banget di badan saya yang tinggi. Box package-nya juga niat banget estetiknya.',
+    date: '5 hari yang lalu'
+  }
+];
 
 interface ProductCatalogProps {
   products: Product[];
@@ -53,6 +104,15 @@ export default function ProductCatalog({
 
   // Countdown timer for next drop
   const [timeLeft, setTimeLeft] = useState({ days: 6, hours: 20, minutes: 14, seconds: 42 });
+  const [activeReviewIndex, setActiveReviewIndex] = useState<number>(0);
+
+  const prevReview = () => {
+    setActiveReviewIndex(prev => (prev === 0 ? customerReviews.length - 1 : prev - 1));
+  };
+
+  const nextReview = () => {
+    setActiveReviewIndex(prev => (prev === customerReviews.length - 1 ? 0 : prev + 1));
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -66,6 +126,15 @@ export default function ProductCatalog({
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Auto-play review carousel
+  useEffect(() => {
+    if (currentSubView !== 'home') return;
+    const interval = setInterval(() => {
+      setActiveReviewIndex(prev => (prev === customerReviews.length - 1 ? 0 : prev + 1));
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [currentSubView]);
 
   // Sync currentSubView category filters
   useEffect(() => {
@@ -341,6 +410,7 @@ export default function ProductCatalog({
                             color={product.color}
                             alt={product.name}
                             iconClassName="text-7xl group-hover:scale-105 transition-transform duration-300"
+                            images={product.images}
                           />
                           <button
                             onClick={e => {
@@ -394,6 +464,106 @@ export default function ProductCatalog({
                   {b}
                 </span>
               ))}
+            </div>
+          </section>
+
+          {/* Verified Customer Reviews Carousel */}
+          <section className="bg-[#fcfcfd] border-t border-neutral-100 py-20 lg:py-24 relative overflow-hidden">
+            {/* Ambient light glow behind */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+            
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="text-center max-w-xl mx-auto mb-14">
+                <p className="text-[10px] uppercase tracking-[0.3em] text-amber-600 font-mono font-bold mb-3">Testimoni</p>
+                <h2 className="font-display text-3xl lg:text-4xl font-extrabold tracking-tight uppercase text-neutral-900">
+                  Saksi Kultur Hype
+                </h2>
+                <p className="text-neutral-500 text-sm mt-2">
+                  Apa kata mereka yang telah mengadopsi produk limited drop kami. Diulas langsung oleh komunitas streetwear terverifikasi.
+                </p>
+              </div>
+
+              {/* Slider Container */}
+              <div className="relative max-w-3xl mx-auto">
+                <div className="overflow-hidden bg-white border border-neutral-200/80 rounded-2xl p-6 sm:p-10 shadow-xl shadow-neutral-100 relative">
+                  
+                  {/* Decorative big quote icon */}
+                  <Quote className="absolute top-6 right-8 text-amber-500/5 w-24 h-24 pointer-events-none transform rotate-180" />
+
+                  {/* Card Slide */}
+                  <div className="relative min-h-[220px] flex flex-col justify-between">
+                    <div>
+                      {/* Rating Stars */}
+                      <div className="flex text-amber-500 gap-0.5 mb-5">
+                        {Array.from({ length: customerReviews[activeReviewIndex].rating }).map((_, i) => (
+                          <Star key={i} size={15} className="fill-amber-500 text-amber-500" />
+                        ))}
+                      </div>
+
+                      {/* Comment text */}
+                      <p className="text-neutral-800 text-sm sm:text-base md:text-lg leading-relaxed font-medium italic mb-6">
+                        "{customerReviews[activeReviewIndex].comment}"
+                      </p>
+                    </div>
+
+                    {/* Author Meta */}
+                    <div className="flex items-center justify-between border-t border-neutral-100 pt-5 mt-auto">
+                      <div className="flex items-center gap-3.5">
+                        {/* Avatar initials with dynamic gradient */}
+                        <div className={`w-11 h-11 rounded-full bg-gradient-to-tr ${customerReviews[activeReviewIndex].avatarGradient} flex items-center justify-center text-white font-bold text-sm tracking-wide shadow-sm shadow-black/10`}>
+                          {customerReviews[activeReviewIndex].initials}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm text-neutral-950">{customerReviews[activeReviewIndex].name}</span>
+                            <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50 flex items-center gap-1">
+                              ✓ {customerReviews[activeReviewIndex].role}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-0.5 text-xs text-neutral-500">
+                            <span>{customerReviews[activeReviewIndex].username}</span>
+                            <span>•</span>
+                            <span className="font-mono text-[11px] text-amber-600 font-medium">{customerReviews[activeReviewIndex].product}</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Date */}
+                      <span className="text-xs text-neutral-400 font-medium hidden sm:inline">{customerReviews[activeReviewIndex].date}</span>
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* Navigation Buttons */}
+                <button
+                  onClick={prevReview}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 sm:-translate-x-12 w-10 h-10 rounded-full bg-white border border-neutral-200 hover:border-neutral-400 text-neutral-700 hover:text-black flex items-center justify-center shadow-md active:scale-95 transition-all cursor-pointer z-20"
+                  aria-label="Ulasan sebelumnya"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  onClick={nextReview}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 sm:translate-x-12 w-10 h-10 rounded-full bg-white border border-neutral-200 hover:border-neutral-400 text-neutral-700 hover:text-black flex items-center justify-center shadow-md active:scale-95 transition-all cursor-pointer z-20"
+                  aria-label="Ulasan berikutnya"
+                >
+                  <ChevronRight size={18} />
+                </button>
+
+                {/* Dot Indicators */}
+                <div className="flex justify-center gap-2 mt-8">
+                  {customerReviews.map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveReviewIndex(idx)}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${activeReviewIndex === idx ? 'w-6 bg-amber-500' : 'w-1.5 bg-neutral-300 hover:bg-neutral-400'}`}
+                      aria-label={`Pindah ke ulasan ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
             </div>
           </section>
 
@@ -915,6 +1085,7 @@ export default function ProductCatalog({
                         color={product.color}
                         alt={product.name}
                         iconClassName="text-6xl group-hover:scale-110 transition-transform duration-300"
+                        images={product.images}
                       />
 
                       {/* Stock Warning badge */}

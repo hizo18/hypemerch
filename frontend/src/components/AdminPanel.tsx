@@ -6,13 +6,24 @@
 import React, { useState, useEffect } from 'react';
 import { Product, Order, SupportChatSession, ProductReview, Coupon, CouponDiscountType } from '../types';
 import { getDiscountTypeLabel } from '../utils/couponCalculator';
-import { DollarSign, ShoppingBag, Terminal, Users, Layers, TrendingUp, AlertTriangle, MessageSquare, Trash2, Edit2, Plus, Check, Star, RefreshCw, Ticket, ToggleLeft, ToggleRight } from 'lucide-react';
+import { DollarSign, ShoppingBag, Terminal, Users, Layers, TrendingUp, AlertTriangle, MessageSquare, Trash2, Edit2, Plus, Check, Star, RefreshCw, Ticket, ToggleLeft, ToggleRight, Upload } from 'lucide-react';
 
 interface AdminPanelProps {
   products: Product[];
   coupons: Coupon[];
-  onAddProduct: (product: Product) => void;
-  onUpdateProduct: (product: Product) => void;
+  onAddProduct: (
+    product: Product,
+    uploadData?: { imageFiles: File[]; primaryFileIndex: number } | null
+  ) => void;
+  onUpdateProduct: (
+    product: Product,
+    uploadData?: {
+      imageFiles: File[];
+      primaryFileIndex: number;
+      primaryExistingId: number | null;
+      deletedImageIds: number[];
+    } | null
+  ) => void;
   onDeleteProduct: (id: number) => void;
   onAddCoupon: (coupon: Coupon) => void;
   onUpdateCoupon: (coupon: Coupon) => void;
@@ -78,6 +89,18 @@ export default function AdminPanel({
   const [description, setDescription] = useState<string>('');
   const [stock, setStock] = useState<number>(10);
   const [sizesStr, setSizesStr] = useState<string>('S, M, L, XL');
+  
+  // Image Upload additions
+  const [uploadMode, setUploadMode] = useState<'url' | 'file'>('url');
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<{
+    key: string;
+    file?: File;
+    url: string;
+    isPrimary: boolean;
+    existingId?: number;
+  }[]>([]);
+  const [deletedImageIds, setDeletedImageIds] = useState<number[]>([]);
 
   // Chat conversation focus selection
   const [focusChatEmail, setFocusChatEmail] = useState<string>('');
@@ -101,6 +124,21 @@ export default function AdminPanel({
     setDescription(p.description);
     setStock(p.stock);
     setSizesStr(p.sizes.join(', '));
+    
+    const hasUploadedImages = !!(p.images && p.images.length > 0);
+    setUploadMode(hasUploadedImages ? 'file' : 'url');
+    setImageFiles([]);
+    setDeletedImageIds([]);
+    if (hasUploadedImages && p.images) {
+      setImagePreviews(p.images.map(img => ({
+        key: `existing-${img.id}`,
+        url: img.imagePath,
+        isPrimary: img.isPrimary,
+        existingId: img.id
+      })));
+    } else {
+      setImagePreviews([]);
+    }
   };
 
   const startAddProduct = () => {
@@ -115,6 +153,10 @@ export default function AdminPanel({
     setDescription('Koleksi kustom kaos grafis dengan bahan tenun katun premium combed tipis yang sangat sejuk dipakai.');
     setStock(15);
     setSizesStr('S, M, L, XL');
+    setUploadMode('url');
+    setImageFiles([]);
+    setImagePreviews([]);
+    setDeletedImageIds([]);
   };
 
   const handleProductSubmit = (e: React.FormEvent) => {
@@ -141,7 +183,7 @@ export default function AdminPanel({
         category,
         color: '#1a1a1a',
         icon,
-        imageUrl: imageUrl.trim() || `/images/products/${slug}.jpg`,
+        imageUrl: uploadMode === 'url' ? (imageUrl.trim() || `/images/products/${slug}.jpg`) : '',
         material: 'Cotton Blend',
         fit: 'Regular',
         description,
@@ -149,7 +191,14 @@ export default function AdminPanel({
         reviews: [],
         stock,
       };
-      onAddProduct(newP);
+      
+      const primaryFileCard = imagePreviews.find(img => img.isPrimary && img.file);
+      const primaryFileIndex = primaryFileCard ? imageFiles.indexOf(primaryFileCard.file!) : 0;
+      
+      onAddProduct(newP, uploadMode === 'file' ? {
+        imageFiles,
+        primaryFileIndex
+      } : null);
     } else if (editingProduct) {
       const updatedP: Product = {
         ...editingProduct,
@@ -158,16 +207,31 @@ export default function AdminPanel({
         price,
         category,
         icon,
-        imageUrl: imageUrl.trim() || editingProduct.imageUrl,
+        imageUrl: uploadMode === 'url' ? (imageUrl.trim() || editingProduct.imageUrl) : editingProduct.imageUrl,
         description,
         sizes,
         stock
       };
-      onUpdateProduct(updatedP);
+      
+      const primaryFileCard = imagePreviews.find(img => img.isPrimary && img.file);
+      const primaryFileIndex = primaryFileCard ? imageFiles.indexOf(primaryFileCard.file!) : -1;
+      
+      const primaryExistingCard = imagePreviews.find(img => img.isPrimary && img.existingId);
+      const primaryExistingId = primaryExistingCard ? primaryExistingCard.existingId : null;
+
+      onUpdateProduct(updatedP, uploadMode === 'file' ? {
+        imageFiles,
+        primaryFileIndex,
+        primaryExistingId,
+        deletedImageIds
+      } : null);
     }
 
     setIsAddMode(false);
     setEditingProduct(null);
+    setImageFiles([]);
+    setImagePreviews([]);
+    setDeletedImageIds([]);
   };
 
   const startAddCoupon = () => {
@@ -485,15 +549,158 @@ export default function AdminPanel({
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-mono text-slate-500 uppercase mb-1">URL Gambar Produk:</label>
-                      <input
-                        type="text"
-                        placeholder="Contoh: /images/products/tee.jpg atau https://..."
-                        value={imageUrl}
-                        onChange={(e) => setImageUrl(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 p-2 text-xs rounded text-slate-800 focus:outline-none focus:border-slate-400 focus:bg-white"
-                      />
+                     <div>
+                      <label className="block text-xs font-mono text-slate-500 uppercase mb-2">Gambar Produk:</label>
+                      <div className="flex gap-2 mb-2">
+                        <button
+                          type="button"
+                          onClick={() => setUploadMode('url')}
+                          className={`flex-1 py-1.5 px-3 text-xs font-mono rounded border transition-all cursor-pointer ${
+                            uploadMode === 'url'
+                              ? 'bg-slate-900 border-slate-900 text-white font-bold font-sans'
+                              : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-105'
+                          }`}
+                        >
+                          Tautan URL
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setUploadMode('file')}
+                          className={`flex-1 py-1.5 px-3 text-xs font-mono rounded border transition-all cursor-pointer ${
+                            uploadMode === 'file'
+                              ? 'bg-slate-900 border-slate-900 text-white font-bold font-sans'
+                              : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-105'
+                          }`}
+                        >
+                          Pilih File
+                        </button>
+                      </div>
+
+                      {uploadMode === 'url' ? (
+                        <input
+                          type="text"
+                          placeholder="Contoh: /images/products/tee.jpg atau https://..."
+                          value={imageUrl}
+                          onChange={(e) => setImageUrl(e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 p-2 text-xs rounded text-slate-800 focus:outline-none focus:border-slate-400 focus:bg-white"
+                        />
+                      ) : (
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-center w-full">
+                            <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-200 rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors">
+                              <div className="flex flex-col items-center justify-center pt-2 pb-2">
+                                <Upload className="w-5 h-5 mb-1 text-slate-400 animate-pulse" />
+                                <p className="text-xs text-slate-500 font-mono text-center">
+                                  Pilih foto produk (Bisa pilih sekaligus banyak)
+                                </p>
+                                <p className="text-[9px] text-slate-400">PNG, JPG, JPEG atau WEBP (Maks. 2MB)</p>
+                              </div>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                className="hidden"
+                                onChange={(e) => {
+                                  const files = Array.from(e.target.files || []);
+                                  if (files.length === 0) return;
+                                  
+                                  const newPreviews = files.map((file, index) => {
+                                    const key = `new-${Date.now()}-${index}-${Math.random()}`;
+                                    return {
+                                      key,
+                                      file,
+                                      url: URL.createObjectURL(file),
+                                      isPrimary: false
+                                    };
+                                  });
+                                  
+                                  setImageFiles(prev => [...prev, ...files]);
+                                  setImagePreviews(prev => {
+                                    const updated = [...prev, ...newPreviews];
+                                    if (!updated.some(img => img.isPrimary)) {
+                                      updated[0].isPrimary = true;
+                                    }
+                                    return updated;
+                                  });
+                                }}
+                              />
+                            </label>
+                          </div>
+
+                          {imagePreviews.length > 0 && (
+                            <div>
+                              <p className="text-[10px] font-mono text-slate-400 uppercase mb-2">Daftar Foto Produk (Klik Bintang untuk Thumbnail Utama):</p>
+                              <div className="grid grid-cols-3 gap-3">
+                                {imagePreviews.map((img) => {
+                                  let finalUrl = img.url;
+                                  if (img.existingId && !finalUrl.startsWith('http') && !finalUrl.startsWith('data:')) {
+                                    finalUrl = `http://localhost:8000${finalUrl}`;
+                                  }
+                                  
+                                  return (
+                                    <div
+                                      key={img.key}
+                                      className={`relative rounded border p-1 bg-white flex flex-col justify-between group transition-all ${
+                                        img.isPrimary ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200'
+                                      }`}
+                                    >
+                                      <div className="relative aspect-square w-full bg-slate-50 flex items-center justify-center overflow-hidden rounded">
+                                        <img src={finalUrl} alt="Preview" className="h-full w-full object-cover" />
+                                        
+                                        {/* Primary Star Button */}
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setImagePreviews(prev => prev.map(p => ({
+                                              ...p,
+                                              isPrimary: p.key === img.key
+                                            })));
+                                          }}
+                                          className={`absolute top-1 left-1 p-1 rounded-full shadow-md transition-colors cursor-pointer ${
+                                            img.isPrimary ? 'bg-amber-400 text-black' : 'bg-black/60 text-white hover:bg-black/80'
+                                          }`}
+                                          title={img.isPrimary ? 'Thumbnail Utama' : 'Jadikan Utama'}
+                                        >
+                                          <Star size={12} fill={img.isPrimary ? 'currentColor' : 'none'} />
+                                        </button>
+
+                                        {/* Delete Button */}
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            if (img.existingId) {
+                                              setDeletedImageIds(prev => [...prev, img.existingId!]);
+                                            } else if (img.file) {
+                                              setImageFiles(prev => prev.filter(f => f !== img.file));
+                                            }
+                                            const remaining = imagePreviews.filter(p => p.key !== img.key);
+                                            if (img.isPrimary && remaining.length > 0) {
+                                              remaining[0].isPrimary = true;
+                                            }
+                                            setImagePreviews(remaining);
+                                          }}
+                                          className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full shadow-md hover:bg-red-650 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                        >
+                                          <Trash2 size={12} />
+                                        </button>
+                                      </div>
+                                      
+                                      <div className="mt-1 flex items-center justify-between text-[9px] font-mono px-1">
+                                        <span className="text-slate-400 truncate max-w-[50px]">
+                                          {img.existingId ? 'Database' : 'Baru'}
+                                        </span>
+                                        {img.isPrimary && (
+                                          <span className="text-amber-500 font-bold">Utama</span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -669,9 +876,14 @@ export default function AdminPanel({
             
             {/* Chats List sidebar (5 columns) */}
             <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 h-fit shadow-sm">
-              <h3 className="font-extrabold uppercase font-sans text-sm tracking-widest text-slate-500 mb-4">
-                Sesi Helpdesk Aktif
-              </h3>
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-extrabold uppercase font-sans text-sm tracking-widest text-slate-500">
+                  Sesi Helpdesk Aktif
+                </h3>
+                <button onClick={() => window.location.reload()} className="p-1.5 bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer rounded" title="Refresh Inbox">
+                  <RefreshCw size={14} />
+                </button>
+              </div>
 
               {chatSessions.length === 0 ? (
                 <div className="text-center py-12 text-slate-400 font-mono text-xs">

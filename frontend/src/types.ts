@@ -11,6 +11,13 @@ export interface ProductReview {
   date: string;
 }
 
+export interface ProductImage {
+  id: number;
+  productId: number;
+  imagePath: string;
+  isPrimary: boolean;
+}
+
 export interface Product {
   id: number;
   brand: string;
@@ -33,6 +40,7 @@ export interface Product {
   sizes: string[];
   reviews: ProductReview[];
   stock: number;
+  images?: ProductImage[];
 }
 
 export interface CartItem {
